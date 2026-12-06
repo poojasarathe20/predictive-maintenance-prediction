@@ -1,5 +1,11 @@
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
 .env
+.env.*
+!.env.example
+.pytest_cache/
 .ipynb_checkpoints/
+data/raw/
+data/processed/
