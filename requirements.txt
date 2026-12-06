@@ -1,0 +1,16 @@
+
+numpy==2.2.6
+pandas==2.2.3
+scipy==1.15.3
+scikit-learn==1.6.1
+torch==2.7.1
+matplotlib==3.10.3
+seaborn==0.13.2
+plotly==6.1.2
+streamlit==1.45.1
+PyYAML==6.0.2
+joblib==1.5.1
+requests==2.32.4
+tqdm==4.67.1
+pytest==8.4.1
+tensorboard==2.19.0

@@ -1,0 +1,43 @@
+
+project:
+  name: predictive-maintenance
+  seed: 42
+  device: auto
+
+data:
+  dataset: FD001
+  source: nasa
+  synthetic_fallback: true
+  rul_cap: 125
+  failure_horizon: 30
+  train_ratio: 0.70
+  validation_ratio: 0.15
+  test_ratio: 0.15
+
+features:
+  window_length: 30
+  stride: 1
+  drop_constant_sensors: true
+  rolling_features: false
+
+model:
+  type: LSTM
+  hidden_size: 64
+  num_layers: 2
+  dropout: 0.2
+  bidirectional: false
+  risk_loss_weight: 1.0
+  rul_loss_weight: 1.0
+
+training:
+  epochs: 50
+  batch_size: 128
+  learning_rate: 0.001
+  patience: 8
+  gradient_clip: 1.0
+
+alarms:
+  threshold: 0.5
+  persistence_k: 3
+  false_alarm_cost: 1.0
+  missed_failure_cost: 10.0
