@@ -3,16 +3,14 @@
 
 import numpy as np
 import torch
+import joblib
 
 from pathlib import Path
 import yaml
 
 from src.model import LSTMRegressor
 from torch.utils.data import DataLoader, TensorDataset
-from sklearn.model_selection import GroupShuffleSplit
-
-from src.prepare_data import prepare_data
-
+from src.prepare_data import prepare_training_data
 
 def create_data_loaders(
     batch_size=128,
@@ -24,47 +22,33 @@ def create_data_loaders(
     (
         X_train,
         y_train,
-        X_test,
-        train_ids,
-        train_cycles,
-        test_ids,
-        test_cycles,
+        X_val,
+        y_val,
         scaler,
-    ) = prepare_data()
-
-    # Split by engine ID, not by individual sequences
-    splitter = GroupShuffleSplit(
-        n_splits=1,
-        test_size=validation_size,
+    ) = prepare_training_data(
+        validation_size=validation_size,
         random_state=random_state,
     )
 
-    train_indices, val_indices = next(
-        splitter.split(
-            X_train,
-            y_train,
-            groups=train_ids,
-        )
-    )
-
-    # Convert data to PyTorch tensors
+    # Convert training data to tensors
     X_train_tensor = torch.tensor(
-        X_train[train_indices],
+        X_train,
         dtype=torch.float32,
     )
 
     y_train_tensor = torch.tensor(
-        y_train[train_indices],
+        y_train,
         dtype=torch.float32,
     )
 
+    # Convert validation data to tensors
     X_val_tensor = torch.tensor(
-        X_train[val_indices],
+        X_val,
         dtype=torch.float32,
     )
 
     y_val_tensor = torch.tensor(
-        y_train[val_indices],
+        y_val,
         dtype=torch.float32,
     )
 
@@ -92,25 +76,11 @@ def create_data_loaders(
         shuffle=False,
     )
 
-    train_engines = set(
-        np.array(train_ids)[train_indices]
-    )
-
-    val_engines = set(
-        np.array(train_ids)[val_indices]
-    )
-
     print("\nData loaders created successfully!")
     print("Training sequences:", len(train_dataset))
     print("Validation sequences:", len(val_dataset))
-    print("Training engines:", len(train_engines))
-    print("Validation engines:", len(val_engines))
-    print(
-        "Engine overlap:",
-        len(train_engines.intersection(val_engines)),
-    )
 
-    return train_loader, val_loader
+    return train_loader, val_loader, scaler
 
 
 def train_model():
@@ -141,7 +111,7 @@ def train_model():
     model_config = config["model"]
 
     # 4. Create data loaders
-    train_loader, val_loader = create_data_loaders(
+    train_loader, val_loader, scaler = create_data_loaders(
         batch_size=training_config["batch_size"],
         validation_size=config["data"]["validation_ratio"],
         random_state=seed,
@@ -179,6 +149,12 @@ def train_model():
 
     checkpoint_path = checkpoint_dir / "best_lstm.pt"
 
+    # Save the scaler used during training
+    scaler_path = checkpoint_dir / "scaler.joblib"
+    joblib.dump(scaler, scaler_path)
+
+    print("Training scaler saved at:", scaler_path)
+    
     # 8. Training loop
     for epoch in range(epochs):
 

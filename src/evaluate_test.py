@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 from src.model import LSTMRegressor
-from src.prepare_data import prepare_data
+from src.prepare_data import prepare_official_test_data
 
 
 def evaluate_test():
@@ -21,7 +21,7 @@ def evaluate_test():
     )
 
     # Prepare the final test sequence for each engine
-    _, _, X_test, _, _, test_ids, _, _ = prepare_data()
+    X_test, test_ids, test_cycles = prepare_official_test_data()
 
     # Read official NASA RUL labels
     rul_df = pd.read_csv(

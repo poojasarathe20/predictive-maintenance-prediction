@@ -3,6 +3,9 @@
 
 import pandas as pd
 
+import joblib
+from pathlib import Path
+from sklearn.model_selection import GroupShuffleSplit
 
 ID_COLUMNS = ["unit", "cycle"]
 
@@ -17,30 +20,28 @@ SENSOR_COLUMNS = [
 ]
 
 
-def add_rul_labels(
-    train_df: pd.DataFrame,
-    rul_cap: int = 125,
-) -> pd.DataFrame:
-    """Add Remaining Useful Life (RUL) labels to training data."""
 
-    if rul_cap <= 0:
-        raise ValueError("rul_cap must be greater than zero.")
+def add_rul_labels(train_df, rul_cap=125):
+    """Add engine-wise Remaining Useful Life labels.
 
-    df = train_df.copy()
+    If rul_cap is None, retain the original uncapped RUL.
+    Otherwise, cap RUL at the specified maximum.
+    """
 
-    max_cycles = (
-        df.groupby("unit")["cycle"]
-        .max()
-        .rename("max_cycle")
-    )
+    train_df = train_df.copy()
 
-    df = df.join(max_cycles, on="unit")
+    max_cycle = train_df.groupby("unit")["cycle"].transform("max")
 
-    df["RUL"] = df["max_cycle"] - df["cycle"]
+    train_df["RUL"] = max_cycle - train_df["cycle"]
 
-    df["RUL"] = df["RUL"].clip(upper=rul_cap)
+    if rul_cap is not None:
+        if rul_cap <= 0:
+            raise ValueError("rul_cap must be positive or None.")
 
-    return df.drop(columns=["max_cycle"])
+        train_df["RUL"] = train_df["RUL"].clip(upper=rul_cap)
+
+    return train_df
+
 
 
 def clean_sensor_data(
