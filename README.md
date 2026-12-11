@@ -12,6 +12,9 @@ This project uses sequential machine sensor readings from the NASA C-MAPSS FD001
 - Estimate equipment failure risk within the next 30 cycles.
 - Generate persistent alarms to reduce isolated false alerts.
 - Visualize predictions, sensor trends, alarms, and model performance through an interactive Streamlit dashboard.
+## Dashboard Preview
+
+![Predictive Maintenance Dashboard](screenshots/dashboard_overview.png)
 
 ## Key Features
 
