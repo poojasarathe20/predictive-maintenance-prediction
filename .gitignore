@@ -9,3 +9,5 @@ __pycache__/
 .ipynb_checkpoints/
 data/raw/
 data/processed/
+
+app/app_backup.py

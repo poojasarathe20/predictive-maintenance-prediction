@@ -96,3 +96,27 @@ def normalize_sensor_data(
     )
 
     return train_scaled, test_scaled, scaler
+
+
+def add_failure_risk_labels(train_df, failure_horizon=30):
+    """
+    Label whether an engine is expected to fail
+    within the next failure_horizon cycles.
+
+    1 = RUL <= failure_horizon
+    0 = RUL > failure_horizon
+    """
+
+    if failure_horizon <= 0:
+        raise ValueError("failure_horizon must be positive.")
+
+    if "RUL" not in train_df.columns:
+        raise ValueError("RUL column is required.")
+
+    train_df = train_df.copy()
+
+    train_df["failure_risk"] = (
+        train_df["RUL"] <= failure_horizon
+    ).astype("int64")
+
+    return train_df
